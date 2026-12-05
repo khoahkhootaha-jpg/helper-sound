@@ -75,9 +75,7 @@ jobs:
         with:
           gradle-version: "8.13"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
+      
       - name: Install Android Dependencies
         shell: bash
         run: |

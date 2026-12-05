@@ -17,21 +17,18 @@ jobs:
           mkdir -p project
           unzip -q HELPER_OS_3_Holographic_Orb_CodeAssist.zip -d project
 
-      - name: Locate Gradle project
+      - name: Locate project
         run: |
-          echo "Searching for Gradle project..."
-          find project -name gradlew -type f
-          WRAPPER=$(find project -name gradlew -type f | head -n 1)
+          SETTINGS=$(find project -name settings.gradle.kts -type f | head -n 1)
 
-          if [ -n "$WRAPPER" ]; then
-            PROJECT_DIR=$(dirname "$WRAPPER")
-            echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-            chmod +x "$WRAPPER"
-          else
-            echo "Gradle wrapper not found!"
-            find project -maxdepth 4 -type f | head -100
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle.kts not found"
             exit 1
           fi
+
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "Project found at: $PROJECT_DIR"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -39,16 +36,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
 
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
-          ./gradlew assembleDebug
+          gradle --version
+          gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: HELPER-OS-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

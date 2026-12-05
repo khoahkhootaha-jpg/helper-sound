@@ -12,10 +12,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      
       - name: Extract project
+        shell: bash
         run: |
           mkdir -p project
-          unzip -q HELPER_OS_3_Holographic_Orb_CodeAssist.zip -d project
+
+          echo "ZIP files in repository:"
+          find . -type f -iname "*.zip" -print
+
+          ZIP_FILE=$(find . -type f -iname "HELPER_OS_3_Holographic_Orb_CodeAssist*.zip" | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: HELPER OS ZIP was not uploaded!"
+            exit 1
+          fi
+
+          echo "Extracting: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d project
+
+          echo "Extracted project files:"
+          find project -maxdepth 2 -type f | head -50
+
 
       - name: Locate project
         run: |
